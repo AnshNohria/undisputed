@@ -40,11 +40,11 @@ const once = (key) => played.has(key) ? "" : (played.add(key), "play");
 const stamp = (text, key) => text ? `<span class="stamp ${once(key)}">${text}</span>` : "";
 
 // The bill, torn into the part to pay now and the part in dispute. Each piece carries its own actions.
-function tornBill(c, { label, amount, stampText, now = "", held, disputed, heldStamp, later = "", joined = false }) {
+function tornBill(c, { label, amount, stampText, now = "", held, disputed, heldStamp, later = "", joined = false, from = true }) {
   return `<div class="bill ${joined ? "joined" : once(`tear-${c.id}`)}">
-    <div class="shadow"><div class="piece big-piece"><p class="from"><span>${esc(state.seller)}</span><span>${esc(c.numbers.join(", "))}</span></p>
-      <small>${label}</small><b class="amount">${rupees(amount)}</b>${now}${stamp(stampText, `top-${c.id}-${stampText}`)}</div></div>
-    <div class="shadow small-shadow"><div class="piece small-piece"><small>${held}</small><b class="amount hot">${rupees(disputed)}</b>${later}${stamp(heldStamp, `low-${c.id}-${heldStamp}`)}</div></div></div>`;
+    <div class="shadow"><div class="piece big-piece">${from ? `<p class="from"><span>${esc(state.seller)}</span><span>${esc(c.numbers.join(", "))}</span></p>` : ""}
+      <div class="sum"><small>${label}</small><b class="amount">${rupees(amount)}</b></div>${now}${stamp(stampText, `top-${c.id}-${stampText}`)}</div></div>
+    <div class="shadow small-shadow"><div class="piece small-piece"><div class="sum"><small>${held}</small><b class="amount hot">${rupees(disputed)}</b></div>${later}${stamp(heldStamp, `low-${c.id}-${heldStamp}`)}</div></div></div>`;
 }
 
 const proofView = (c) => (c.proof_file ? (c.proof_file.type === "application/pdf"
@@ -88,8 +88,9 @@ function draw() {
   const sum = (f) => state.invoices.reduce((total, i) => total + f(i), 0);
   $("totals").innerHTML = [[page.paidLabel, sum((i) => i.paid_paise)], ["In complaints", sum((i) => (i.case_id ? i.due_paise : 0)), "hot"], ["Other dues", sum((i) => (i.case_id ? 0 : i.due_paise))]]
     .map(([name, value, cls = ""]) => `<div><dt>${name}</dt><dd class="${cls}">${rupees(value)}</dd></div>`).join("");
-  $("main").innerHTML = `<section class="side" aria-label="Messages"><div class="heading"><h2>Messages</h2></div>${page.messages()}</section>
-    <section class="side" aria-label="Invoices"><div class="heading"><h2>Invoices</h2>${invoicePager()}</div>${page.invoices()}</section>`;
+  $("main").className = `wrap ${page.side}`;
+  $("main").innerHTML = `<section class="side messages" aria-label="Messages"><div class="heading"><h2>Messages</h2>${page.pager?.() ?? ""}</div>${page.messages()}</section>
+    <section class="side invoices" aria-label="Invoices"><div class="heading"><h2>Invoices</h2>${invoicePager()}</div>${page.invoices()}</section>`;
   for (const [id, value] of Object.entries(drafts)) if ($(id)) $(id).value = value;
   if (focus && $(focus)) $(focus).focus({ preventScroll: true });
   page.afterDraw?.();
@@ -123,7 +124,8 @@ document.addEventListener("click", (event) => {
   if (event.target.id === "viewer" || event.target.id === "close-viewer") return $("viewer").close();
   const b = event.target.closest("button");
   if (!page || !b || b.disabled) return;
-  if (b.dataset.move) { shown += Number(b.dataset.move); draw(); }
+  if (page.click?.(b)) draw();
+  else if (b.dataset.move) { shown += Number(b.dataset.move); draw(); }
   else if (b.dataset.view) viewProof(b.dataset.view).catch(() => { $("viewer-body").textContent = "This file could not be opened."; });
   else if (b.dataset.post) act(b.dataset.post, JSON.parse(b.dataset.body ?? "{}"));
 });
@@ -202,6 +204,7 @@ async function startPage(next) {
   page = next;
   drafts = {};
   shown = 0;
+  page.reset?.();
   opened.clear();
   clearInterval(timer);
   $("error").textContent = "";

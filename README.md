@@ -9,7 +9,7 @@ There are two separate pages, each with its own API:
 | Buyer, Gupta Kitchen Store | `/buyer` | `/api/buyer/...` | Writes complaints, answers questions, pays, sends proof |
 | Seller, Ramesh Steelware | `/seller` | `/api/seller/...` | Checks the split, approves links, settles disputes |
 
-Both pages show messages on the left and invoices on the right (stacked on a phone). The invoice on the buyer's screen is the default for a new message, unless the message names another invoice or an item found only there.
+Both pages show messages on the left and invoices on the right (stacked on a phone). The seller sees one complaint at a time, so an ordinary step fits on one laptop screen. The invoice on the buyer's screen is the default for a new message, unless the message names another invoice or an item found only there.
 
 The buyer's API never returns the AI's notes, or the split before the seller approves it.
 
@@ -32,7 +32,7 @@ Open http://127.0.0.1:8000 and choose a side, or open these in two tabs:
 - Buyer: http://127.0.0.1:8000/buyer
 - Seller: http://127.0.0.1:8000/seller
 
-Each page updates by itself when the other side does something. It works without any keys. In that case basic keyword rules read the messages, and the seller page says so on each complaint.
+Each page updates by itself when the other side does something. It works without any keys. In that case basic keyword rules read the messages. "Detected by AI" appears on a complaint only when Groq read it, and `python demo.py` prints which one was used.
 
 To clear everything: `curl -X POST http://127.0.0.1:8000/api/reset`, or stop the server and delete `undisputed.db`.
 
@@ -41,6 +41,15 @@ To clear everything: `curl -X POST http://127.0.0.1:8000/api/reset`, or stop the
 | Live AI reading | `GROQ_API_KEY` (and `GROQ_MODEL`, if you want another model) |
 | Razorpay test links | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` (test keys only) |
 | Automatic "paid" updates | `RAZORPAY_WEBHOOK_SECRET`, and a public URL for `/api/webhooks/razorpay` subscribed to `payment_link.paid` |
+
+## Play the demo
+
+```bash
+python demo.py            # plays the full story in the terminal and checks each step
+python demo.py --watch    # opens both pages; press Enter to move one step at a time
+```
+
+It starts its own server with temporary data, so `undisputed.db` is not touched. Payments are always simulated.
 
 ## How it works
 
