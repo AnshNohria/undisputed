@@ -13,6 +13,16 @@ Both pages show messages on the left and invoices on the right (stacked on a pho
 
 The buyer's API never returns the AI's notes, or the split before the seller approves it.
 
+The recorded demo uses the keyword rules. The Groq reader and Razorpay test links are connected in code but have not been run live yet.
+
+| Submission | Link |
+|---|---|
+| Prototype | https://anshnohria.github.io/undisputed/ |
+| Product note | [submission/product-note.pdf](submission/product-note.pdf) |
+| Demo video, 89 seconds | [submission/demo-video.mp4](submission/demo-video.mp4) |
+| Pitch deck | [submission/pitch-deck.pptx](submission/pitch-deck.pptx) |
+| AI build log | [BUILD_LOG.md](BUILD_LOG.md) |
+
 Concept prototype for the Razorpay AI APM assignment, Track 1. It is not a Razorpay product, and all sample data is made up.
 
 ## Run it
@@ -41,6 +51,12 @@ To clear everything: `curl -X POST http://127.0.0.1:8000/api/reset`, or stop the
 | Live AI reading | `GROQ_API_KEY` (and `GROQ_MODEL`, if you want another model) |
 | Razorpay test links | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` (test keys only) |
 | Automatic "paid" updates | `RAZORPAY_WEBHOOK_SECRET`, and a public URL for `/api/webhooks/razorpay` subscribed to `payment_link.paid` |
+
+## Fastest way to try it
+
+Open https://anshnohria.github.io/undisputed/ or `index.html` in a browser. Nothing to install. **See all 12 cases** walks through missing, damaged and wrongly priced items, unclear messages, a wrong reading, a cancelled link, disagreements, a refused hold, a rejected order and a message with no complaint.
+
+It is the same product with the server logic running in the browser. Keyword rules read the messages, and payments are simulated. The Python app below is the full version.
 
 ## Play the demo
 
@@ -88,10 +104,13 @@ seller decides   -> replacement, credit or contest
 python -m pytest
 python -m eval.run_eval eval/synthetic.jsonl --reader rules     # simple baseline
 python -m eval.run_eval eval/synthetic.jsonl --reader offline   # the app's keyword rules
-python -m eval.run_eval eval/synthetic.jsonl --reader groq    # needs an API key
+python -m eval.run_eval eval/fresh.csv --reader offline         # the same rules on new wording
+python -m eval.run_eval eval/fresh.csv --reader groq            # needs an API key
 ```
 
-`synthetic.jsonl` has 30 messages written by the project author, and the keyword rules were tuned on the same style, so scores on it are flattering. For an honest number, ask other people to write messages about the three sample invoices, put them in `eval/friends.csv`, and run:
+`synthetic.jsonl` has 30 made-up messages, and the keyword rules were tuned on the same style, so scores on it are flattering. On `fresh.csv`, 20 messages worded in new ways, they get only 5 right, which is the case for using AI. Both sets were written with Claude's help.
+
+For an honest number, ask other people to write messages about the three sample invoices, put them in `eval/friends.csv`, and run:
 
 ```bash
 python -m eval.run_eval eval/friends.csv --reader groq

@@ -1,0 +1,21 @@
+message,expected_type,expected_disputed_rupees
+lunch box 120 bola tha gine to 111 nikle,split,2475
+casserole ke 6 dabbe pichke hue hain,split,3840
+water jug me 3 ka handle hi nahi hai,split,1380
+serving tray 100 me se 7 wapas bhej raha hu finishing kharab hai,split,2520
+red wali bottle ke dhakkan fit nahi ho rahe 9 pieces me,split,2790
+spoon set 80 ki jagah 72 pahunche,split,1200
+casserole ka bhav 610 tay hua tha aapne 640 lagaya,split,1500
+blue bottle me 4 ka paint utar raha hai,split,1240
+do casserole ka dhakkan gayab hai,split,1280
+jug aadhe hi aaye 40 me se 20,split,9200
+lunch box 10 kam nikle aur 3 toote hue the,split,3575
+INV-101 ke tray me se 8 piece customer ne lautaye rang alag hai,split,2880
+spoon set 5 set me chamach kam hai,split,750
+INV-102 ka maal mila hi nahi abhi tak,ask,
+kuch jug me dikkat hai baaki sab badhiya,ask,
+payment Monday ko kar dunga maal badhiya hai,none,
+"bill mil gaya, dhanyavaad",none,
+"INV-103 ka sara maal wapas bhejunga, bilkul bekar quality",all,
+pichli baar 5 jug toote the is baar sab ok hai,none,
+"15 blue bottle dabi hui hain, 85 theek hain",split,4650

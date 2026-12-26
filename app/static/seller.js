@@ -1,6 +1,7 @@
 // The seller page: check what AI found, approve links and settle disputes.
 // Every step fits on one screen: one complaint at a time, and its forms open in place of the bill.
 let current = null; // the complaint on screen
+let beside = "";    // the invoice last shown beside it, so an answer that names the invoice brings it up
 let browsing = null; // a complaint the seller opened with the arrows, which stays on screen
 let panel = "";     // the form that is open: "note" or "fix"
 
@@ -73,7 +74,8 @@ const notes = (c) => c.problems.filter((x) => !x.endsWith("Basic rules were used
 
 // Puts the complaint's invoice beside it.
 function showInvoice(c) {
-  const i = state.invoices.findIndex((x) => x.id === c?.reading.invoices[0]);
+  beside = c?.reading.invoices[0] ?? "";
+  const i = state.invoices.findIndex((x) => x.id === beside);
   if (i >= 0) shown = i;
 }
 
@@ -82,6 +84,7 @@ function currentCase() {
   const now = state.cases.find((c) => c.id === current), next = state.cases.find(needsYou) ?? (DONE.includes(now?.status) ? state.cases.find((c) => !DONE.includes(c.status)) : undefined);
   const show = now && (needsYou(now) || !next || browsing === now.id) ? now : next ?? now ?? state.cases[0];
   if (show?.id !== current) { current = show?.id ?? null; panel = ""; showInvoice(show); }
+  else if (show && (show.reading.invoices[0] ?? "") !== beside) showInvoice(show);
   return show;
 }
 
@@ -135,6 +138,6 @@ const sellerPage = {
   submit: submitSeller,
   pager: sellerPager,
   click: clickSeller,
-  reset: () => { current = browsing = null; panel = ""; },
+  reset: () => { current = browsing = null; beside = ""; panel = ""; },
   paidLabel: "Collected",
 };
